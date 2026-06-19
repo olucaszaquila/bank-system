@@ -1,5 +1,5 @@
-const BankService = require('../../src/services/BankService.js');
-const accountRepository =  require('../../src/repositories/AccountRepository.js');
+const BankService = require("../src/services/BankService.js");
+const accountRepository = require("../src/repositories/AccountRepository.js");
 
 describe("BankService", () => {
   beforeEach(() => {
@@ -134,6 +134,58 @@ describe("BankService", () => {
       expect(() => {
         BankService.getBalance(99);
       }).toThrow("Conta não encontrada");
+    });
+  });
+
+  describe("Extrato", () => {
+    beforeEach(() => {
+      accountRepository.clear();
+    });
+
+    test("deve gerar histórico de deposito", () => {
+      BankService.createAccount(1, "Lucas");
+
+      BankService.deposit(1, 500);
+
+      const statement = BankService.getStatement(1);
+
+      expect(statement).toHaveLength(1);
+
+      expect(statement[0].type).toBe("DEPOSIT");
+
+      expect(statement[0].amount).toBe(500);
+    });
+
+    test("deve gerar histórico de saque", () => {
+      BankService.createAccount(1, "Lucas");
+
+      BankService.deposit(1, 500);
+
+      BankService.withdraw(1, 200);
+
+      const statement = BankService.getStatement(1);
+
+      expect(statement).toHaveLength(2);
+
+      expect(statement[1].type).toBe("WITHDRAW");
+    });
+
+    test("deve registrar transferencia", () => {
+      BankService.createAccount(1, "Lucas");
+
+      BankService.createAccount(2, "Maria");
+
+      BankService.deposit(1, 1000);
+
+      BankService.transfer(1, 2, 300);
+
+      const lucas = BankService.getStatement(1);
+
+      const maria = BankService.getStatement(2);
+
+      expect(lucas[1].type).toBe("TRANSFER_OUT");
+
+      expect(maria[0].type).toBe("TRANSFER_IN");
     });
   });
 });
