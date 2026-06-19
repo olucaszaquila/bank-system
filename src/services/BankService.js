@@ -84,6 +84,7 @@ class BankService {
 
         return account.balance;
     }
+    
 }
 
 module.exports = new BankService();
